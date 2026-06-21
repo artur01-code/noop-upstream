@@ -14,6 +14,9 @@ struct AutomationsView: View {
     @AppStorage(AppModel.cycleAwarenessKey) private var cycleAwareness = false
     /// v5 Rhythm experimental gate (the screen still shows its own consent clickwrap when opened).
     @AppStorage(RhythmConsent.enabledKey) private var rhythmEnabled = false
+    /// Shared notification/wrist-alert master. iOS excludes the dedicated Notifications screen, so
+    /// the inactivity card exposes this switch directly there.
+    @AppStorage("notif.masterEnabled") private var notifMasterEnabled = false
     /// Inactivity reminder (#419) — UI-local store, persisted in UserDefaults. The buzz itself fires
     /// from the BLE offload path (BLEManager.maybeBuzzInactivity → the shipped SedentaryDetector); this
     /// screen only edits the prefs the engine reads.
@@ -293,8 +296,14 @@ struct AutomationsView: View {
                           help: "Buzzes after you've been sitting past your threshold.",
                           isOn: $inactivity.enabled)
                 if inactivity.enabled {
+                    #if os(iOS)
+                    rowDivider
+                    ToggleRow(label: "Enable wrist alerts",
+                              help: "Allows NOOP to buzz your strap for inactivity nudges and other wrist alerts.",
+                              isOn: $notifMasterEnabled)
+                    #endif
                     if !notifMasterOn {
-                        Text("Notifications are off, so this can't buzz yet — turn on the master switch in Notifications to let it through.")
+                        Text(notifMasterHelpText)
                             .font(StrandFont.footnote)
                             .foregroundStyle(StrandPalette.statusWarning)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -341,7 +350,14 @@ struct AutomationsView: View {
     /// The reused global notification master (notif.masterEnabled, default OFF) — drives the inert-feature
     /// warning so enabling the reminder while master is off isn't silently a no-op.
     private var notifMasterOn: Bool {
-        UserDefaults.standard.object(forKey: "notif.masterEnabled") as? Bool ?? false
+        notifMasterEnabled
+    }
+    private var notifMasterHelpText: LocalizedStringKey {
+        #if os(iOS)
+        return "Wrist alerts are off, so this can't buzz yet — turn on Enable wrist alerts above to let it through."
+        #else
+        return "Notifications are off, so this can't buzz yet — turn on the master switch in Notifications to let it through."
+        #endif
     }
     /// The reused only-when-worn gate (notif.onlyWhenWorn, default ON) — the SAME key the notifications
     /// screen and the engine read, so the two screens stay in sync.
