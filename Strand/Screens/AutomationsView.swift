@@ -44,7 +44,7 @@ struct AutomationsView: View {
                     Text("When I double-tap").font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
                     Spacer()
                     Picker("", selection: $behavior.doubleTapAction) {
-                        ForEach(doubleTapOptions) { Text($0.label).tag($0) }
+                        ForEach(doubleTapOptions) { Text(LocalizedStringKey($0.label)).tag($0) }
                     }
                     .labelsHidden().fixedSize()
                 }
@@ -250,9 +250,9 @@ struct AutomationsView: View {
 
     /// Human-readable summary of the selection. Pure for tests.
     nonisolated static func weekdaySummary(_ days: Set<Int>) -> String {
-        if days.isEmpty || days.count == 7 { return "Every day" }
-        if days == Set(2...6) { return "Weekdays" }
-        if days == Set([1, 7]) { return "Weekends" }
+        if days.isEmpty || days.count == 7 { return String(localized: "Every day") }
+        if days == Set(2...6) { return String(localized: "Weekdays") }
+        if days == Set([1, 7]) { return String(localized: "Weekends") }
         return weekdayOrder.filter { days.contains($0) }.map { weekdayName($0) }.joined(separator: ", ")
     }
 
@@ -359,7 +359,7 @@ struct AutomationsView: View {
     }
 
     /// A label/help row with a native −[value]+ stepper, clamped to `range` and moved by `step`.
-    private func stepperRow(label: String, help: String, value: Binding<Int>,
+    private func stepperRow(label: LocalizedStringKey, help: LocalizedStringKey, value: Binding<Int>,
                             suffix: String, range: ClosedRange<Int>, step: Int) -> some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
@@ -466,7 +466,7 @@ struct AutomationsView: View {
         #endif
     }
 
-    private var wearBlurb: String {
+    private var wearBlurb: LocalizedStringKey {
         #if os(macOS)
         "React when the strap comes off or goes on. Note: macOS reserves true auto-UNLOCK for Apple Watch — this can lock, not unlock."
         #else
@@ -493,7 +493,7 @@ struct AutomationsView: View {
             .frame(maxWidth: 320)
     }
 
-    private func shortcutFieldRow(_ label: String, help: String, text: Binding<String>) -> some View {
+    private func shortcutFieldRow(_ label: LocalizedStringKey, help: LocalizedStringKey, text: Binding<String>) -> some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(label).font(StrandFont.body).foregroundStyle(StrandPalette.textPrimary)
@@ -514,7 +514,7 @@ struct AutomationsView: View {
 // MARK: - Local section + row (mirrors the settings idiom)
 
 private struct Section2<Content: View>: View {
-    let icon: String; let title: String; var blurb: String? = nil
+    let icon: String; let title: LocalizedStringKey; var blurb: LocalizedStringKey? = nil
     /// When this automation is enabled the card carries a brighter brand-green wash; otherwise a
     /// faint one — so an active automation reads at a glance. Presentation-only.
     var active: Bool = false
@@ -549,7 +549,7 @@ private struct Section2<Content: View>: View {
 }
 
 private struct ToggleRow: View {
-    let label: String; let help: String; @Binding var isOn: Bool
+    let label: LocalizedStringKey; let help: LocalizedStringKey; @Binding var isOn: Bool
     var body: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 2) {

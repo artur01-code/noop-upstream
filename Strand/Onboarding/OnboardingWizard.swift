@@ -177,7 +177,7 @@ public struct OnboardingWizard: View {
         return Double(step.rawValue) / Double(Step.allCases.count - 1)
     }
 
-    private var ctaTitle: String {
+    private var ctaTitle: LocalizedStringKey {
         switch step {
         case .welcome:    return "Get Started"
         case .what:       return "Continue"
@@ -279,8 +279,8 @@ private struct WhatItDoesStep: View {
         let id = UUID()
         let icon: String
         let tint: Color
-        let title: String
-        let body: String
+        let title: LocalizedStringKey
+        let body: LocalizedStringKey
     }
 
     private let slides: [Slide] = [
@@ -396,7 +396,7 @@ private struct ExpectationsStep: View {
 
     /// One expectation callout, matching the data-driven rows above so the iOS-only addition is visually
     /// identical to the rest of the list.
-    private func expectationRow(icon: String, title: String, body: String) -> some View {
+    private func expectationRow(icon: String, title: LocalizedStringKey, body: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: icon)
                 .font(.system(size: 18, weight: .medium))
@@ -539,7 +539,11 @@ private struct ScanStep: View {
                     }
 
                     Button(action: { startScan() }) {
-                        Label(scanning ? "Scanning…" : "Scan", systemImage: "dot.radiowaves.left.and.right")
+                        if scanning {
+                            Label("Scanning…", systemImage: "dot.radiowaves.left.and.right")
+                        } else {
+                            Label("Scan", systemImage: "dot.radiowaves.left.and.right")
+                        }
                     }
                     .buttonStyle(SecondaryButtonStyle())
                     .disabled(scanning)
@@ -683,7 +687,7 @@ private struct BondedStep: View {
         .onAppear { withAnimation(StrandMotion.hero) { bloom = true } }
     }
 
-    private var batteryLine: String {
+    private var batteryLine: LocalizedStringKey {
         if let pct = live.batteryPct {
             return "Your strap is bonded · \(Int(pct))% battery."
         }
@@ -701,7 +705,7 @@ private struct ProfileStep: View {
     @AppStorage(UnitPrefs.systemKey) private var unitSystemRaw = UnitSystem.metric.rawValue
     private var unitSystem: UnitSystem { UnitSystem(rawValue: unitSystemRaw) ?? .metric }
 
-    private let sexes: [(String, String)] = [
+    private let sexes: [(String, LocalizedStringKey)] = [
         ("male", "Male"), ("female", "Female"), ("nonbinary", "Other")
     ]
 
@@ -1014,7 +1018,7 @@ private struct AppearanceStep: View {
                     .font(.system(size: 56, weight: .light))
                     .foregroundStyle(StrandPalette.accent)
                     .frame(height: 96)
-                SegmentedPillControl(AppearanceMode.allCases, selection: binding) { $0.label }
+                SegmentedPillControl(AppearanceMode.allCases, selection: binding, localizedLabel: { $0.localizedLabel })
                     .frame(maxWidth: 320)
                 Text("System follows your \(Platform.deviceNoun)'s light or dark setting.")
                     .font(StrandFont.footnote)
@@ -1027,8 +1031,8 @@ private struct AppearanceStep: View {
 }
 
 private struct StepShell<Content: View>: View {
-    var title: String? = nil
-    var subtitle: String? = nil
+    var title: LocalizedStringKey? = nil
+    var subtitle: LocalizedStringKey? = nil
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -1178,8 +1182,8 @@ private struct ThreadProgress: View {
 private struct InfoCard: View {
     let icon: String
     let tint: Color
-    let title: String
-    let message: String
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
     var body: some View {
         StrandCard {
             HStack(alignment: .top, spacing: 14) {
@@ -1208,7 +1212,7 @@ private struct InfoCard: View {
 }
 
 private struct Checkline: View {
-    let text: String
+    let text: LocalizedStringKey
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
@@ -1225,7 +1229,7 @@ private struct Checkline: View {
 }
 
 private struct FieldRow: View {
-    let label: String
+    let label: LocalizedStringKey
     let value: String
     var body: some View {
         HStack {
@@ -1240,7 +1244,7 @@ private struct FieldRow: View {
 
 private struct DisclosureToggle: View {
     @Binding var open: Bool
-    let label: String
+    let label: LocalizedStringKey
     var body: some View {
         Button {
             withAnimation(StrandMotion.gentle) { open.toggle() }
@@ -1257,7 +1261,7 @@ private struct DisclosureToggle: View {
 }
 
 private struct ImportActionButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let systemImage: String
     var disabled = false
     let action: () -> Void
@@ -1286,7 +1290,7 @@ private struct ImportActionButton: View {
 // MARK: - Button styles
 
 private struct PrimaryButton: View {
-    let title: String
+    let title: LocalizedStringKey
     var systemImage: String? = nil
     let action: () -> Void
     var body: some View {

@@ -314,11 +314,14 @@ public struct InsightCard: View {
 
 public struct SegmentedPillControl<T: Hashable>: View {
     let items: [T]
-    let label: (T) -> String
+    let label: (T) -> Text
     @Binding var selection: T
     @Environment(\.colorScheme) private var scheme
     public init(_ items: [T], selection: Binding<T>, label: @escaping (T) -> String) {
-        self.items = items; self._selection = selection; self.label = label
+        self.items = items; self._selection = selection; self.label = { Text(verbatim: label($0)) }
+    }
+    public init(_ items: [T], selection: Binding<T>, localizedLabel: @escaping (T) -> LocalizedStringKey) {
+        self.items = items; self._selection = selection; self.label = { Text(localizedLabel($0)) }
     }
     public var body: some View {
         HStack(spacing: 4) {
@@ -329,7 +332,7 @@ public struct SegmentedPillControl<T: Hashable>: View {
                     StrandHaptic.selection.play()
                     withAnimation(StrandMotion.interactive) { selection = item }
                 } label: {
-                    Text(label(item))
+                    label(item)
                         .font(StrandFont.captionNumber)
                         // Active segment is SELECTION CHROME, so it follows the accent: on dark a
                         // gold-gradient pill with gold-deep ink; on light a flat blue accent pill with

@@ -349,7 +349,7 @@ struct SettingsView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Steps estimate calibration. \(stepsCalibrationSummary). Opens the calibration screen.")
+                .accessibilityLabel(String(localized: "Steps estimate calibration. \(stepsCalibrationSummary). Opens the calibration screen."))
                 Text("For a WHOOP 4.0, which sends no step count: NOOP estimates steps from motion, calibrated to your phone. Tap to see how close it is and adjust it.")
                     .font(StrandFont.footnote)
                     .foregroundStyle(StrandPalette.textTertiary)
@@ -361,11 +361,11 @@ struct SettingsView: View {
     /// One-line state for the "Steps estimate" tap-through row: manual, the auto-fit confidence, or a
     /// not-yet-calibrated prompt — so the row reflects the current calibration without opening the sheet.
     private var stepsCalibrationSummary: String {
-        if profile.stepsManualCoefficient > 0 { return "Manual" }
+        if profile.stepsManualCoefficient > 0 { return String(localized: "Manual") }
         if profile.stepsCalibrationCoefficient > 0 {
-            return "Auto · \(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) confidence"
+            return String(localized: "Auto · \(StepsCalibrationFormat.confidenceLabel(profile.stepsCalibrationConfidence)) confidence")
         }
-        return "Not calibrated"
+        return String(localized: "Not calibrated")
     }
 
     /// Numeric weight/height field: tabular value + small +/- stepper.
@@ -791,12 +791,12 @@ struct SettingsView: View {
 
     private var strapStatusDetail: String {
         if live.bonded && live.connected {
-            return "Your strap is paired and sending data. Open Live for a real-time heart rate."
+            return String(localized: "Your strap is paired and sending data. Open Live for a real-time heart rate.")
         }
         if live.connected, let hint = live.pairingHint { return hint }
-        if live.connected { return "Connected. Finishing the secure pairing handshake…" }
-        if live.bonded { return "Previously paired but not currently connected. Re-scan to reconnect." }
-        return "No strap connected. Put your WHOOP nearby and tap Re-scan to pair."
+        if live.connected { return String(localized: "Connected. Finishing the secure pairing handshake…") }
+        if live.bonded { return String(localized: "Previously paired but not currently connected. Re-scan to reconnect.") }
+        return String(localized: "No strap connected. Put your WHOOP nearby and tap Re-scan to pair.")
     }
 
     private func batteryTone(_ pct: Double) -> StrandTone {
@@ -1109,7 +1109,7 @@ struct SettingsView: View {
     }
 
     /// Honest caption — the drop location plus the platform-specific timing reality.
-    private var debugExportCaption: String {
+    private var debugExportCaption: LocalizedStringKey {
         #if os(iOS)
         return "Writes a timestamped copy of your strap log to NOOP's folder in the Files app, once a day — handy for a bug report without remembering to grab it. On iPhone it fires when iOS next wakes NOOP near your chosen time, not guaranteed to the minute (keep NOOP open overnight for the best chance). Everything stays on \(Platform.deviceNounPhrase); nothing is uploaded."
         #else
@@ -1726,12 +1726,12 @@ struct SettingsView: View {
 
     private func expiryMessage(_ days: Int) -> String {
         if days < 0 {
-            return "This sideloaded build expired \(-days) day\(abs(days) == 1 ? "" : "s") ago — re-sign it to keep it running."
+            return String(localized: "This sideloaded build expired \(-days) day\(abs(days) == 1 ? "" : "s") ago — re-sign it to keep it running.")
         }
-        return "This sideloaded build expires in \(days) day\(days == 1 ? "" : "s") — re-sign to keep it running."
+        return String(localized: "This sideloaded build expires in \(days) day\(days == 1 ? "" : "s") — re-sign to keep it running.")
     }
 
-    private func iphoneExpectationLine(_ text: String) -> some View {
+    private func iphoneExpectationLine(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "circle.fill")
                 .font(.system(size: 4))

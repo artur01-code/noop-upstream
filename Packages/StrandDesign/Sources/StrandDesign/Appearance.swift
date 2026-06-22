@@ -62,6 +62,15 @@ public enum AppearanceMode: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Localizable label for UI controls that should participate in the app string catalog.
+    public var localizedLabel: LocalizedStringKey {
+        switch self {
+        case .system: return "System"
+        case .light:  return "Light"
+        case .dark:   return "Dark"
+        }
+    }
+
     /// SF Symbol for the Settings control.
     public var symbol: String {
         switch self {

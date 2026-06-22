@@ -263,10 +263,10 @@ struct SleepView: View {
     /// A short Rest state word for the hero gauge — same banding the synthesis hero uses.
     private func sleepScoreWord(_ score: Double) -> String {
         switch score {
-        case ..<50:  return "Poor"
-        case ..<70:  return "Fair"
-        case ..<85:  return "Good"
-        default:     return "Optimal"
+        case ..<50:  return String(localized: "Poor")
+        case ..<70:  return String(localized: "Fair")
+        case ..<85:  return String(localized: "Good")
+        default:     return String(localized: "Optimal")
         }
     }
 
@@ -1224,13 +1224,13 @@ struct SleepView: View {
         let dur = durationText(sel.asleepMinutes)
         switch sel.reason {
         case .onlyBlock:
-            return "This is your only sleep block today."
+            return String(localized: "This is your only sleep block today.")
         case .longest:
-            return "Picked as your main sleep because it was your longest block (\(dur))."
+            return String(localized: "Picked as your main sleep because it was your longest block (\(dur)).")
         case .longestNearUsual:
-            return "Picked as your main sleep because it was your longest block (\(dur)), near your usual bedtime."
+            return String(localized: "Picked as your main sleep because it was your longest block (\(dur)), near your usual bedtime.")
         case .alignedToUsual:
-            return "Picked as your main sleep because it started near your usual sleep time."
+            return String(localized: "Picked as your main sleep because it started near your usual sleep time.")
         }
     }
 
@@ -1542,28 +1542,28 @@ struct SleepView: View {
     /// "≈2h 10m" magnitude headline — leading "≈" because it's an accumulated estimate.
     /// Reads "On target" inside the deadband so a few stray minutes don't show as debt.
     private func debtHeadline(_ ledger: SleepDebtLedger) -> String {
-        if ledger.magnitudeMin < SleepDebt.onTargetBandMin { return "On target" }
+        if ledger.magnitudeMin < SleepDebt.onTargetBandMin { return String(localized: "On target") }
         return "≈\(durationText(ledger.magnitudeMin))"
     }
 
     /// Short tag under/beside the headline: DEBT / SURPLUS / ON TARGET.
     private func debtTag(_ ledger: SleepDebtLedger) -> String {
-        if ledger.magnitudeMin < SleepDebt.onTargetBandMin { return "balanced" }
-        return ledger.isDebt ? "sleep debt" : "surplus"
+        if ledger.magnitudeMin < SleepDebt.onTargetBandMin { return String(localized: "balanced") }
+        return ledger.isDebt ? String(localized: "sleep debt") : String(localized: "surplus")
     }
 
     /// Plain-English read of the running balance over the window.
     private func debtRead(_ ledger: SleepDebtLedger) -> String {
         let nights = ledger.nightCount
-        let span = "the last \(nights) night\(nights == 1 ? "" : "s")"
+        let span = String(localized: "the last \(nights) night\(nights == 1 ? "" : "s")")
         if ledger.magnitudeMin < SleepDebt.onTargetBandMin {
-            return "You're roughly on top of your sleep across \(span) — slept minutes balance out against your need."
+            return String(localized: "You're roughly on top of your sleep across \(span) — slept minutes balance out against your need.")
         }
         let mag = durationText(ledger.magnitudeMin)
         if ledger.isDebt {
-            return "You've banked about \(mag) of sleep debt over \(span). Surplus nights count back against it — an earlier night or two would clear it."
+            return String(localized: "You've banked about \(mag) of sleep debt over \(span). Surplus nights count back against it — an earlier night or two would clear it.")
         }
-        return "You're carrying about \(mag) of surplus over \(span) — you've slept past your need on balance. Nicely ahead."
+        return String(localized: "You're carrying about \(mag) of surplus over \(span) — you've slept past your need on balance. Nicely ahead.")
     }
 
     /// Color the balance by sign + size: surplus/within-band → positive green, modest

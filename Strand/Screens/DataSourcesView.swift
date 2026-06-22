@@ -653,7 +653,7 @@ struct DataSourcesView: View {
                     in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
-    private func generationRow(title: String, detail: String) -> some View {
+    private func generationRow(title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 12, weight: .semibold))
@@ -672,7 +672,6 @@ struct DataSourcesView: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(title): \(detail)")
     }
 
     private var liveCard: some View {
@@ -696,10 +695,10 @@ struct DataSourcesView: View {
     /// glyph + accents take the card's `tint` (its colour world); the status pill carries connection
     /// state. Replaces the old flat surfaceRaised rectangle with the shared Bevel card surface.
     @ViewBuilder
-    private func card<C: View, S: View>(title: String, icon: String,
+    private func card<C: View, S: View>(title: LocalizedStringKey, icon: String,
                               tint: Color = StrandPalette.accent,
                               status: S = EmptyView(),
-                              subtitle: String,
+                              subtitle: LocalizedStringKey,
                               @ViewBuilder content: @escaping () -> C) -> some View {
         NoopCard(padding: 18, tint: tint) {
             VStack(alignment: .leading, spacing: 12) {

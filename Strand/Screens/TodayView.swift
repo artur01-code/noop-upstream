@@ -919,20 +919,20 @@ struct TodayView: View {
     // alone — read by VoiceOver and visible to colour-blind users.
     private func levelWord(_ l: ReadinessEngine.Level) -> String {
         switch l {
-        case .primed:       return "Primed"
-        case .balanced:     return "Balanced"
-        case .strained:     return "Strained"
-        case .rundown:      return "Run down"
-        case .insufficient: return "Not enough data"
+        case .primed:       return String(localized: "Primed")
+        case .balanced:     return String(localized: "Balanced")
+        case .strained:     return String(localized: "Strained")
+        case .rundown:      return String(localized: "Run down")
+        case .insufficient: return String(localized: "Not enough data")
         }
     }
 
     private func flagWord(_ f: ReadinessEngine.Flag) -> String {
         switch f {
-        case .good:    return "Good"
-        case .neutral: return "Neutral"
-        case .watch:   return "Watch"
-        case .bad:     return "Alert"
+        case .good:    return String(localized: "Good")
+        case .neutral: return String(localized: "Neutral")
+        case .watch:   return String(localized: "Watch")
+        case .bad:     return String(localized: "Alert")
         }
     }
 
@@ -1473,7 +1473,7 @@ struct TodayView: View {
     /// same as a WHOOP low-strain day; the 5/MG just hits it more often (sparser HR, lower daytime
     /// peaks). Only for today, only when the score is ~0 and a score exists (a no-data ring shows its
     /// own overlay, a past day isn't annotated).
-    private var effortZeroNote: String? {
+    private var effortZeroNote: LocalizedStringKey? {
         guard selectedDayOffset == 0, let s = effortStrain(displayDay), s < 1.0 else { return nil }
         return "No cardio load yet — Effort builds once your heart rate climbs into your effort zone (around 50% of your heart-rate reserve). A calm day honestly reads near zero."
     }
@@ -2220,15 +2220,15 @@ struct TodayView: View {
     /// `UnitFormatter` so the Imperial/Metric toggle reaches this tile. Mirrors Android's `weightTile`.
     private func weightTile(_ appleWeightKg: Double?) -> (value: String, caption: String) {
         if let kg = appleWeightKg ?? sparks["weight"]?.last {
-            return (UnitFormatter.massFromKilograms(kg, system: unitSystem), "latest")
+            return (UnitFormatter.massFromKilograms(kg, system: unitSystem), String(localized: "latest"))
         }
-        return (UnitFormatter.massFromKilograms(profile.weightKg, system: unitSystem), "from profile")
+        return (UnitFormatter.massFromKilograms(profile.weightKg, system: unitSystem), String(localized: "from profile"))
     }
 
     // MARK: - Derived text
 
     /// Greeting word used as the section's trailing label (no lone text block).
-    private var greetingWord: String {
+    private var greetingWord: LocalizedStringKey {
         let h = Calendar.current.component(.hour, from: Date())
         switch h {
         case ..<12:   return "Good morning"
@@ -2272,31 +2272,31 @@ struct TodayView: View {
 
     /// A short recovery state word for the synthesis hero.
     private func synthesisWord(_ score: Double?) -> String {
-        guard let s = score else { return "No Data" }
+        guard let s = score else { return String(localized: "No Data") }
         switch s {
-        case ..<25:  return "Depleted"
-        case ..<50:  return "Low"
-        case ..<70:  return "Steady"
-        case ..<88:  return "Primed"
-        default:     return "Peak"
+        case ..<25:  return String(localized: "Depleted")
+        case ..<50:  return String(localized: "Low")
+        case ..<70:  return String(localized: "Steady")
+        case ..<88:  return String(localized: "Primed")
+        default:     return String(localized: "Peak")
         }
     }
 
     /// Plain-English synthesis of recovery + sleep.
     private func synthesisDetail(_ d: DailyMetric?) -> String {
         guard let d, let rec = d.recovery else {
-            return "No metrics yet. Import your Whoop export or wear the strap to begin."
+            return String(localized: "No metrics yet. Import your Whoop export or wear the strap to begin.")
         }
         let recPart: String
         switch rec {
-        case ..<50:  recPart = "Charge is low"
-        case ..<70:  recPart = "Charge is steady"
-        default:     recPart = "Charge is strong"
+        case ..<50:  recPart = String(localized: "Charge is low")
+        case ..<70:  recPart = String(localized: "Charge is steady")
+        default:     recPart = String(localized: "Charge is strong")
         }
         let sleepPart: String
         if let mins = d.totalSleepMin {
             let h = mins / 60.0
-            sleepPart = h >= 7 ? " and sleep was consistent" : " but sleep ran short"
+            sleepPart = h >= 7 ? String(localized: " and sleep was consistent") : String(localized: " but sleep ran short")
         } else {
             sleepPart = ""
         }
@@ -2343,7 +2343,7 @@ struct TodayView: View {
     /// user can't act on now). Pure copy/gate so it can be unit-tested without a live view. Mirror in Kotlin.
     static func emptyVitalCaption(unit: String, isToday: Bool) -> String? {
         guard isToday else { return nil }
-        return "After tonight's sleep"
+        return String(localized: "After tonight's sleep")
     }
 
     /// Pure copy/gate behind `buildingHint` — extracted so it can be unit-tested without a live view.
@@ -2352,8 +2352,8 @@ struct TodayView: View {
     static func buildingHintCopy(_ metric: KeyMetric, isToday: Bool) -> String? {
         guard isToday else { return nil }
         switch metric {
-        case .rest:   return "Building, wear it tonight"
-        case .effort: return "Building, moves as you do"
+        case .rest:   return String(localized: "Building, wear it tonight")
+        case .effort: return String(localized: "Building, moves as you do")
         default:      return nil
         }
     }
@@ -2509,11 +2509,11 @@ enum MetricTileState: Equatable {
         case .scored:
             return nil
         case .calibrating(let n):
-            return "Calibrating. Building your baseline. About \(n) more \(n == 1 ? "night" : "nights") until your scores are personal."
+            return String(localized: "Calibrating. Building your baseline. About \(n) more \(n == 1 ? "night" : "nights") until your scores are personal.")
         case .carriedLastNight(let date):
-            return "Last night, \(date). Tonight's lands after you sleep with the strap on."
+            return String(localized: "Last night, \(date). Tonight's lands after you sleep with the strap on.")
         case .needsStrap:
-            return "Needs the strap. No data for today. Was your strap worn and connected overnight?"
+            return String(localized: "Needs the strap. No data for today. Was your strap worn and connected overnight.")
         }
     }
 
@@ -2576,11 +2576,11 @@ enum RecordingState: Equatable {
     var accessibilityText: String {
         switch self {
         case .recording:
-            return "Recording. Your strap is connected and saving data."
+            return String(localized: "Recording. Your strap is connected and saving data.")
         case .lastSynced(let mins):
-            return "Last synced \(mins) minutes ago. Reconnect to pull the latest."
+            return String(localized: "Last synced \(mins) minutes ago. Reconnect to pull the latest.")
         case .notRecording:
-            return "Not recording. Strap not connected. Tap to connect."
+            return String(localized: "Not recording. Strap not connected. Tap to connect.")
         }
     }
 
